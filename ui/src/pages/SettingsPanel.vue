@@ -5,6 +5,7 @@ import type {
   StopCodonType,
 } from "@platforma-open/milaboratories.peptide-profiling.model";
 import { getPreset } from "@platforma-open/milaboratories.peptide-profiling.model";
+import type { PlRef } from "@platforma-sdk/model";
 import type { ListOption } from "@platforma-sdk/ui-vue";
 import {
   PlAccordionSection,
@@ -93,6 +94,13 @@ watch(stopCodonSelection, (selected) => {
 
 const inputOptions = computed(() => app.model.outputs.inputOptions);
 
+// The pairedness mirrored from the previous input no longer applies; MainPage fills in the new
+// input's once the model knows it.
+function setInput(input: PlRef | undefined) {
+  app.model.data.input = input;
+  app.model.data.inputIsPairedEnd = undefined;
+}
+
 const autoR1OnlyAssembly = computed({
   get: () => app.model.data.autoR1OnlyAssembly ?? true,
   set: (value: boolean) => {
@@ -116,7 +124,7 @@ const hasUmi = computed(() => {
     :model-value="app.model.data.input"
     label="Select dataset"
     clearable
-    @update:model-value="(v) => (app.model.data.input = v)"
+    @update:model-value="setInput"
   />
 
   <PatternEditor />

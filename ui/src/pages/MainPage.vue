@@ -33,16 +33,24 @@ import SettingsPanel from "./SettingsPanel.vue";
 
 const app = useApp();
 
+// Opening the block must not change its data: these mirrors write only a value that differs
+// from the stored one, and nothing while the outputs they read are still loading.
 watchEffect(() => {
-  const inputOption = app.model.outputs.inputOptions?.find(
-    (p) => app.model.data.input && plRefsEqual(p.ref, app.model.data.input),
-  );
-  app.model.data.defaultBlockLabel = inputOption?.label ?? "";
+  const inputOptions = app.model.outputs.inputOptions;
+  if (inputOptions === undefined) return;
+  const label =
+    inputOptions.find((p) => app.model.data.input && plRefsEqual(p.ref, app.model.data.input))
+      ?.label ?? "";
+  if ((app.model.data.defaultBlockLabel ?? "") !== label) app.model.data.defaultBlockLabel = label;
 });
 
-// Mirror the input's pairedness from the model output into BlockData
+// Mirror the input's pairedness from the model output into BlockData. Choosing another input
+// clears it (SettingsPanel), so a known value here always belongs to the current input.
 watchEffect(() => {
-  app.model.data.inputIsPairedEnd = app.model.outputs.inputIsPairedEnd;
+  const isPairedEnd = app.model.outputs.inputIsPairedEnd;
+  if (isPairedEnd === undefined) return;
+  if (app.model.data.inputIsPairedEnd !== isPairedEnd)
+    app.model.data.inputIsPairedEnd = isPairedEnd;
 });
 
 const data = reactive<{
