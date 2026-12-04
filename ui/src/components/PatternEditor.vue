@@ -6,6 +6,7 @@ import type {
 import { allPresets, getPreset } from "@platforma-open/milaboratories.peptide-profiling.model";
 import type { ListOption, SimpleOption } from "@platforma-sdk/ui-vue";
 import { PlBtnGroup, PlCheckbox, PlDropdown, PlTextField, PlTooltip } from "@platforma-sdk/ui-vue";
+import { isEqual } from "es-toolkit";
 import { computed, reactive, ref, watch } from "vue";
 import { useApp } from "../app";
 import {
@@ -475,11 +476,11 @@ watch(
     }
     const parsed = parsePattern(pattern);
     if (!parsed) {
-      app.model.data.patternParts = undefined;
+      setPatternParts(undefined);
       return;
     }
 
-    app.model.data.patternParts = parsed;
+    setPatternParts(parsed);
     setFieldsFromHalf(r1, parsed.r1);
 
     if (parsed.r2) {
@@ -496,6 +497,15 @@ watch(
   },
   { immediate: true },
 );
+
+/** The watcher above runs when the editor opens, on the stored pattern: writing back the parts
+ *  the block already has would change its data just by opening it. Stored data holds no
+ *  undefined fields, while parsePattern sets them, so the parts are compared without them. */
+function setPatternParts(parts: PatternParts | undefined) {
+  const next: PatternParts | undefined =
+    parts === undefined ? undefined : JSON.parse(JSON.stringify(parts));
+  if (!isEqual(app.model.data.patternParts, next)) app.model.data.patternParts = next;
+}
 
 function clearPattern() {
   lastAssembled.value = undefined;

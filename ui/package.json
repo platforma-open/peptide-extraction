@@ -17,6 +17,7 @@
     "@platforma-sdk/ui-vue": "catalog:",
     "ag-grid-enterprise": "catalog:",
     "ag-grid-vue3": "catalog:",
+    "es-toolkit": "catalog:",
     "vue": "catalog:"
   },
   "devDependencies": {

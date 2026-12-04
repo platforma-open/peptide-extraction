@@ -416,6 +416,9 @@ importers:
       ag-grid-vue3:
         specifier: 'catalog:'
         version: 34.1.2(vue@3.5.44(typescript@5.9.3))
+      es-toolkit:
+        specifier: 'catalog:'
+        version: 1.41.0
       typescript:
         specifier: '*'
         version: 5.9.3
