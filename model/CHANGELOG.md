@@ -1,5 +1,7 @@
 # @platforma-open/milaboratories.peptide-profiling.model
 
+## 1.4.2
+
 ## 1.4.1
 
 ### Patch Changes

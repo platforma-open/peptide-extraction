@@ -1,5 +1,12 @@
 # @platforma-open/milaboratories.peptide-profiling.ui
 
+## 1.4.2
+
+### Patch Changes
+
+- 9300e13: Opening the block no longer changes its data: the input label, the input's pairedness and the parsed pattern are written only when their value actually changes
+  - @platforma-open/milaboratories.peptide-profiling.model@1.4.2
+
 ## 1.4.1
 
 ### Patch Changes
