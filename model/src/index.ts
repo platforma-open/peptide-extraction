@@ -10,7 +10,6 @@ import {
 // The stop-codon vocabulary lives in the kind: its init-params contract names it,
 // and a kind cannot import from the model.
 import type {
-  BlockParams,
   StopCodonReplacements,
   StopCodonType,
 } from "@platforma-open/milaboratories.peptide-profiling.kind";
@@ -18,7 +17,7 @@ import { kind } from "@platforma-open/milaboratories.peptide-profiling.kind";
 import type { PatternParts } from "./pattern";
 import { applyWildcards, parsePattern, validateRightTrim } from "./pattern";
 import { getPreset } from "./presets";
-import { deriveTemplateParams } from "./templateParams";
+import { applyParams, deriveTemplateParams, settingDefaults } from "./templateParams";
 
 export { parsePattern, validateRightTrim } from "./pattern";
 export type { LengthRange, PatternHalf, PatternParts } from "./pattern";
@@ -26,7 +25,7 @@ export { allPresets, getPreset, presetsById } from "./presets";
 export type { Preset } from "./presets";
 
 export type * from "@platforma-open/milaboratories.peptide-profiling.kind";
-export { deriveTemplateParams } from "./templateParams";
+export { applyParams, deriveTemplateParams } from "./templateParams";
 
 export type BlockData = {
   /** The label of the chosen input, which the UI writes from `inputOptions` when its window
@@ -68,29 +67,11 @@ export const ProgressPattern =
 type BlockDataV1 = Omit<BlockData, "minUmiQuality">;
 
 /**
- * A fresh block, seeded by whatever the creator or a project template supplied.
- *
- * Exported so the template round trip can be exercised without a running block:
- * `deriveTemplateParams` and this function are the two halves of it.
+ * A fresh block: the data a block starts from before a template's params, if any, are put on it
+ * with `applyParams`.
  */
-export const initBlockData = (params?: BlockParams): BlockData => ({
-  input: params?.input,
-  presetId: params?.presetId,
-  pattern: params?.pattern,
-  useWildcards: params?.useWildcards ?? true,
-  unstranded: params?.unstranded,
-  minReadsPerConsensus: params?.minReadsPerConsensus ?? 2,
-  minUmiQuality: params?.minUmiQuality ?? 20,
-  errorBudget: params?.errorBudget ?? 10,
-  maxIndels: params?.maxIndels ?? 1,
-  autoR1OnlyAssembly: params?.autoR1OnlyAssembly ?? true,
-  filterInvalidPeptides: params?.filterInvalidPeptides ?? true,
-  removeReadSingletons: params?.removeReadSingletons ?? false,
-  stopCodonTypes: params?.stopCodonTypes,
-  stopCodonReplacements: params?.stopCodonReplacements,
-  perProcessMemGB: params?.perProcessMemGB,
-  perProcessCPUs: params?.perProcessCPUs,
-  customBlockLabel: params?.customBlockLabel,
+export const initBlockData = (): BlockData => ({
+  ...settingDefaults,
   qcTableState: createPlDataTableStateV2(),
   resultsTableState: createPlDataTableStateV2(),
 });
@@ -98,7 +79,7 @@ export const initBlockData = (params?: BlockParams): BlockData => ({
 const dataModel = new DataModelBuilder({ kind })
   .from<BlockDataV1>("v1")
   .migrate<BlockData>("v2", (v1) => ({ ...v1, minUmiQuality: 20 }))
-  .init(({ params }) => initBlockData(params));
+  .init(() => initBlockData());
 
 export const platforma = BlockModelV3.create({ dataModel, kind })
 
@@ -420,6 +401,8 @@ export const platforma = BlockModelV3.create({ dataModel, kind })
   })
 
   .templateParams(deriveTemplateParams)
+
+  .applyParams(applyParams)
 
   .title(() => "Peptide Profiling")
 

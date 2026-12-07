@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { kind } from "@platforma-open/milaboratories.peptide-profiling.kind";
 import type { BlockData } from "./index";
 import { initBlockData } from "./index";
-import { deriveTemplateParams } from "./templateParams";
+import { applyParams, deriveTemplateParams } from "./templateParams";
 
 /**
  * Export a block's settings as a template and create a block from that template.
@@ -12,7 +12,8 @@ import { deriveTemplateParams } from "./templateParams";
  * only as a live object reference is not actually carried.
  */
 const roundTrip = (data: BlockData): BlockData =>
-  initBlockData(
+  applyParams(
+    initBlockData(),
     kind.parseInitializationParams(JSON.parse(JSON.stringify(deriveTemplateParams(data)))),
   );
 
