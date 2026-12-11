@@ -40,7 +40,6 @@ self.body(func(inputs) {
 	autoR1OnlyAssembly := inputs.autoR1OnlyAssembly
 	mitoolMemGB := inputs.mitoolMemGB
 	mitoolCPUs := inputs.mitoolCPUs
-	collapseMemGB := inputs.collapseMemGB
 	collapseCPUs := inputs.collapseCPUs
 	fileExtension := inputs.fileExtension
 	unstranded := inputs.unstranded
@@ -188,7 +187,6 @@ self.body(func(inputs) {
 		autoR1OnlyAssembly: autoR1OnlyAssembly,
 		mitoolMemGB: mitoolMemGB,
 		mitoolCPUs: mitoolCPUs,
-		collapseMemGB: collapseMemGB,
 		collapseCPUs: collapseCPUs,
 		isPairedEnd: isPairedEnd,
 		removeReadSingletons: removeReadSingletons,

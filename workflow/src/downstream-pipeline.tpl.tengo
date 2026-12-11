@@ -13,7 +13,6 @@ exec := import("@platforma-sdk/workflow-tengo:exec")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 render := import("@platforma-sdk/workflow-tengo:render")
 pt := import("@platforma-sdk/workflow-tengo:pt")
-units := import("@platforma-sdk/workflow-tengo:units")
 
 json := import("json")
 
@@ -82,7 +81,6 @@ self.body(func(inputs) {
 	autoR1OnlyAssembly := inputs.autoR1OnlyAssembly
 	mitoolMemGB := inputs.mitoolMemGB
 	mitoolCPUs := inputs.mitoolCPUs
-	collapseMemGB := inputs.collapseMemGB
 	collapseCPUs := inputs.collapseCPUs
 	isPairedEnd := inputs.isPairedEnd
 	removeReadSingletons := inputs.removeReadSingletons
@@ -266,8 +264,9 @@ self.body(func(inputs) {
 	tagStatTsv := tagStatCmd.getFile("tagstat.tsv")
 
 	// Step 6: Collapse tag-stat to peptide table
+	// 2x measured need
 	collapseWf := pt.workflow().
-		mem(collapseMemGB * units.GiB).
+		memSlope(17).
 		cpu(collapseCPUs)
 
 	tagStatSchema := [{ column: peptideInsertName, type: "String" }]
