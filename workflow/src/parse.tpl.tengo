@@ -56,6 +56,7 @@ self.body(func(inputs) {
 		arg("parsed.mic").
 		saveFile("parsed.mic").
 		saveFile("parse_report.txt").
+		oomRetry().
 		run()
 
 	return {

@@ -63,6 +63,7 @@ self.body(func(inputs) {
 		arg("refined.mic").
 		saveFile("refined.mic").
 		saveFile("refine_report.txt").
+		oomRetry().
 		run()
 
 	refinedMic := refineCmd.getFile("refined.mic")
@@ -87,6 +88,7 @@ self.body(func(inputs) {
 		arg("refined.mic").
 		arg("sorted.mic").
 		saveFile("sorted.mic").
+		oomRetry().
 		run()
 
 	sortedMic := sortCmd.getFile("sorted.mic")
@@ -128,6 +130,7 @@ self.body(func(inputs) {
 		arg("consensus.mic").
 		saveFile("consensus.mic").
 		saveFile("consensus_report.txt").
+		oomRetry().
 		run()
 
 	return {
