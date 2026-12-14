@@ -120,6 +120,7 @@ self.body(func(inputs) {
 			saveFile("qc_checks.ndjson").
 			saveFile("pipeline_funnel.ndjson").
 			saveFile("distributions.ndjson").
+			oomRetry().
 			run()
 
 		// Empty per-sample peptides table written as parquet
@@ -259,6 +260,7 @@ self.body(func(inputs) {
 		arg(tagStatInputFilename).
 		arg("tagstat.tsv").
 		saveFile("tagstat.tsv").
+		oomRetry().
 		run()
 
 	tagStatTsv := tagStatCmd.getFile("tagstat.tsv")
@@ -413,6 +415,7 @@ self.body(func(inputs) {
 		saveFile("qc_checks.ndjson").
 		saveFile("pipeline_funnel.ndjson").
 		saveFile("distributions.ndjson").
+		oomRetry().
 		run()
 
 	stepLogs := pcolumn.resourceMapBuilder(1)
