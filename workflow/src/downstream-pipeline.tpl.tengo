@@ -7,9 +7,10 @@
 // sample still shows up in the main table with a loud ParseMatchRate alert
 // and the pipeline funnel showing 100% loss at the parse stage.
 
+feats := import("@platforma-sdk/workflow-tengo:feats")
 self := import("@platforma-sdk/workflow-tengo:tpl")
 pcolumn := import("@platforma-sdk/workflow-tengo:pframes.pcolumn")
-exec := import("@platforma-sdk/workflow-tengo:exec")
+resources := import(":resources")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 render := import("@platforma-sdk/workflow-tengo:render")
 pt := import("@platforma-sdk/workflow-tengo:pt")
@@ -87,7 +88,7 @@ self.body(func(inputs) {
 	stopCodonTypes := inputs.stopCodonTypes
 	stopCodonReplacements := inputs.stopCodonReplacements
 
-	mitoolMem := string(mitoolMemGB) + "GiB"
+	mitoolMem := resources.mitoolBytes(mitoolMemGB)
 
 	// =========================================================================
 	// Empty branch: parse matched 0 reads. Skip the remaining mitool steps and
@@ -101,7 +102,7 @@ self.body(func(inputs) {
 		if hasAnyUmi {
 			emptyPeptidesTsv = emptyPeptidesTsvWithUmi
 		}
-		emptyBranchCmd := exec.builder().
+		emptyBranchCmd := resources.builder().
 			writeFile("refine_report.txt", "").
 			writeFile("consensus_report.txt", "").
 			writeFile("qc_checks.ndjson", "", { writable: true }).
@@ -120,7 +121,6 @@ self.body(func(inputs) {
 			saveFile("qc_checks.ndjson").
 			saveFile("pipeline_funnel.ndjson").
 			saveFile("distributions.ndjson").
-			oomRetry().
 			run()
 
 		// Empty per-sample peptides table written as parquet
@@ -237,7 +237,7 @@ self.body(func(inputs) {
 	}
 
 	// Step 5: mitool tag-stat (with-UMI: reads consensus.mic; no-UMI: reads parsed.mic)
-	tagStatBuilder := exec.builder().
+	tagStatBuilder := resources.builder().
 		writeFile("tagstat.tsv", "", { writable: true }).
 		printErrStreamToStdout().
 		saveStdoutStream().
@@ -260,7 +260,6 @@ self.body(func(inputs) {
 		arg(tagStatInputFilename).
 		arg("tagstat.tsv").
 		saveFile("tagstat.tsv").
-		oomRetry().
 		run()
 
 	tagStatTsv := tagStatCmd.getFile("tagstat.tsv")
@@ -270,6 +269,7 @@ self.body(func(inputs) {
 	collapseWf := pt.workflow().
 		memSlope(17).
 		cpu(collapseCPUs)
+	if !feats.hasBlobSize { collapseWf.mem("4GiB") }
 
 	tagStatSchema := [{ column: peptideInsertName, type: "String" }]
 	if hasR1Umi {
@@ -375,7 +375,7 @@ self.body(func(inputs) {
 	// Without UMI: those reports don't exist, so write them inline as empty
 	// files — qc_checks.py regexes return nothing for empty reports, which is
 	// exactly the correct behavior (no UMI-based metrics to compute).
-	qcChecksBuilder := exec.builder().
+	qcChecksBuilder := resources.builder().
 		writeFile("qc_checks.ndjson", "", { writable: true }).
 		writeFile("pipeline_funnel.ndjson", "", { writable: true }).
 		writeFile("distributions.ndjson", "", { writable: true }).
@@ -415,7 +415,6 @@ self.body(func(inputs) {
 		saveFile("qc_checks.ndjson").
 		saveFile("pipeline_funnel.ndjson").
 		saveFile("distributions.ndjson").
-		oomRetry().
 		run()
 
 	stepLogs := pcolumn.resourceMapBuilder(1)

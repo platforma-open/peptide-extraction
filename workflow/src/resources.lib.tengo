@@ -1,0 +1,21 @@
+exec := import("@platforma-sdk/workflow-tengo:exec")
+execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
+execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
+units := import("@platforma-sdk/workflow-tengo:units")
+math := import("math")
+
+// Without OOM reporting the SDK would run the largest retry first.
+builder := func() {
+	b := exec.builder()
+	if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
+		b.oomRetry()
+	}
+	return b
+}
+
+// The retry planner scales whole bytes, including fractional GiB overrides.
+mitoolBytes := func(gib) {
+	return int(math.ceil(float(gib) * units.GiB))
+}
+
+export { builder: builder, mitoolBytes: mitoolBytes }

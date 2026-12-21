@@ -3,7 +3,7 @@
 // Owns the refine-tags -> sort -> consensus chain of mitool.
 
 self := import("@platforma-sdk/workflow-tengo:tpl")
-exec := import("@platforma-sdk/workflow-tengo:exec")
+resources := import(":resources")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 
 self.defineOutputs(
@@ -36,10 +36,10 @@ self.body(func(inputs) {
 	isPairedEnd := inputs.isPairedEnd
 	consensusMinAlignmentScore := inputs.consensusMinAlignmentScore // set only for short inserts
 
-	mitoolMem := string(mitoolMemGB) + "GiB"
+	mitoolMem := resources.mitoolBytes(mitoolMemGB)
 
 	// Step 2: mitool refine-tags
-	refineBuilder := exec.builder().
+	refineBuilder := resources.builder().
 		writeFile("refined.mic", bytes(0), { writable: true }).
 		writeFile("refine_report.txt", "", { writable: true }).
 		printErrStreamToStdout().
@@ -63,13 +63,12 @@ self.body(func(inputs) {
 		arg("refined.mic").
 		saveFile("refined.mic").
 		saveFile("refine_report.txt").
-		oomRetry().
 		run()
 
 	refinedMic := refineCmd.getFile("refined.mic")
 
 	// Step 3: mitool sort
-	sortBuilder := exec.builder().
+	sortBuilder := resources.builder().
 		writeFile("sorted.mic", bytes(0), { writable: true }).
 		printErrStreamToStdout().
 		saveStdoutStream().
@@ -88,13 +87,12 @@ self.body(func(inputs) {
 		arg("refined.mic").
 		arg("sorted.mic").
 		saveFile("sorted.mic").
-		oomRetry().
 		run()
 
 	sortedMic := sortCmd.getFile("sorted.mic")
 
 	// Step 4: mitool consensus
-	consensusBuilder := exec.builder().
+	consensusBuilder := resources.builder().
 		writeFile("consensus.mic", bytes(0), { writable: true }).
 		writeFile("consensus_report.txt", "", { writable: true }).
 		printErrStreamToStdout().
@@ -130,7 +128,6 @@ self.body(func(inputs) {
 		arg("consensus.mic").
 		saveFile("consensus.mic").
 		saveFile("consensus_report.txt").
-		oomRetry().
 		run()
 
 	return {

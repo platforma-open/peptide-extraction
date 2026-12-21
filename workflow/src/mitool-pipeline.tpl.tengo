@@ -10,7 +10,7 @@ self := import("@platforma-sdk/workflow-tengo:tpl")
 pConstants := import("@platforma-sdk/workflow-tengo:pframes.constants")
 pcolumn := import("@platforma-sdk/workflow-tengo:pframes.pcolumn")
 ll := import("@platforma-sdk/workflow-tengo:ll")
-exec := import("@platforma-sdk/workflow-tengo:exec")
+resources := import(":resources")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 maps := import("@platforma-sdk/workflow-tengo:maps")
 render := import("@platforma-sdk/workflow-tengo:render")
@@ -52,8 +52,6 @@ self.body(func(inputs) {
 	ll.assert(!is_undefined(pattern) && pattern != "", "tag pattern is required")
 
 	inputDataMeta := inputData.getDataAsJson()
-
-	mitoolMem := string(mitoolMemGB) + "GiB"
 
 	// Collect R1 and R2 FASTQ files from the aggregated input
 	R1Files := []
@@ -157,7 +155,7 @@ self.body(func(inputs) {
 	// can only be inspected in a template that receives the file as input.
 	// =========================================================================
 
-	gateCmd := exec.builder().
+	gateCmd := resources.builder().
 		writeFile("decision.json", "", { writable: true }).
 		software(parseGateSw).
 		cpu(1).
@@ -166,7 +164,6 @@ self.body(func(inputs) {
 		arg("decision.json").
 		addFile("parse_report.txt", parseReport).
 		saveFileContent("decision.json").
-		oomRetry().
 		run()
 
 	decision := gateCmd.getFileContent("decision.json")

@@ -1,7 +1,7 @@
 // Per-sample mitool parse subtemplate.
 
 self := import("@platforma-sdk/workflow-tengo:tpl")
-exec := import("@platforma-sdk/workflow-tengo:exec")
+resources := import(":resources")
 assets := import("@platforma-sdk/workflow-tengo:assets")
 maps := import("@platforma-sdk/workflow-tengo:maps")
 
@@ -22,9 +22,9 @@ self.body(func(inputs) {
 	inputFiles := inputs.inputFiles
 	unstranded := inputs.unstranded
 
-	mitoolMem := string(mitoolMemGB) + "GiB"
+	mitoolMem := resources.mitoolBytes(mitoolMemGB)
 
-	parseCmd := exec.builder().
+	parseCmd := resources.builder().
 		writeFile("parsed.mic", bytes(0), { writable: true }).
 		writeFile("parse_report.txt", "", { writable: true }).
 		printErrStreamToStdout().
@@ -56,7 +56,6 @@ self.body(func(inputs) {
 		arg("parsed.mic").
 		saveFile("parsed.mic").
 		saveFile("parse_report.txt").
-		oomRetry().
 		run()
 
 	return {
