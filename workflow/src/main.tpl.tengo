@@ -4,6 +4,7 @@
 // 1. Per-sample mitool pipeline + collapse (processColumn -> mitool-pipeline.tpl.tengo)
 // 2. Cross-sample aggregation + Biopython (processColumn -> aggregate-peptides.tpl.tengo)
 
+resources := import(":resources")
 feats := import("@platforma-sdk/workflow-tengo:feats")
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 render := import("@platforma-sdk/workflow-tengo:render")
@@ -282,23 +283,7 @@ wf.body(func(args) {
 	)
 
 	// Step 2: Cross-sample aggregation + properties
-	perPeptideXsvOutput := {
-		type: "Xsv",
-		xsvType: "parquet",
-		settings: {
-			axes: [variantKeyAxis],
-			columns: columnSpecs.columnsPerVariantFromSample + columnsAggregated,
-			storageFormat: "Parquet",
-			partitionKeyLength: 0
-		},
-		mem: string(defaultXsvMemGB) + "GiB",
-		cpu: defaultXsvCPUs,
-		name: "perPeptideXsv",
-		path: ["properties"]
-	}
-
-	// Raw properties file (for QC step)
-	// @TODO: Check if there is a way to use perPeptideXsvOutput inside QC template
+	// Keep the source file for QC. Import it once below, after the optional filter.
 	propertiesFileOutput := {
 		type: "Resource",
 		spec: {
@@ -316,7 +301,7 @@ wf.body(func(args) {
 	aggregateResults := pframes.processColumn(
 		perSampleResults.output("peptideTableFile"),
 		aggregatePeptidesTpl,
-		[perPeptideXsvOutput, propertiesFileOutput],
+		[propertiesFileOutput],
 		{
 			aggregate: [{
 				name: "pl7.app/sampleId",
@@ -440,6 +425,7 @@ wf.body(func(args) {
 	})
 
 	peptidesPfBuilder := pframes.pFrameBuilder()
+	properties := undefined
 	if args.filterInvalidPeptides {
 		filterRun := render.createEphemeral(filterPeptidesTpl, {
 			peptideTablesData: perSampleResults.outputData("peptideTableFile"),
@@ -469,26 +455,7 @@ wf.body(func(args) {
 			peptidesPfBuilder.add("perSample/" + k, trace.inject(v.spec), v.data)
 		}
 
-		filteredPerPeptideXsv := xsv.importFile(
-			filterRun.output("filteredPerPeptide"),
-			"parquet",
-			{
-				axes: [variantKeyAxis],
-				columns: columnSpecs.columnsPerVariantFromSample + columnsAggregated,
-				storageFormat: "Parquet",
-				partitionKeyLength: 0
-			},
-			{
-				splitDataAndSpec: true,
-				cpu: defaultXsvCPUs,
-				// 2x measured need
-				memSlope: 52,
-				mem: feats.hasBlobSize ? undefined : string(defaultXsvMemGB) + "GiB"
-			}
-		)
-		for k, v in filteredPerPeptideXsv {
-			peptidesPfBuilder.add("perPeptide/" + k, trace.inject(v.spec), v.data)
-		}
+		properties = filterRun.output("filteredPerPeptide")
 	} else {
 		for columnName in perSampleResults.listXsvColumns("peptideTableXsv") {
 			peptidesPfBuilder.add(
@@ -497,13 +464,18 @@ wf.body(func(args) {
 				perSampleResults.outputData("peptideTableXsv", columnName)
 			)
 		}
-		for columnName in aggregateResults.listXsvColumns("perPeptideXsv") {
-			peptidesPfBuilder.add(
-				"perPeptide/" + columnName,
-				trace.inject(aggregateResults.outputSpec("perPeptideXsv", columnName)),
-				aggregateResults.outputData("perPeptideXsv", columnName)
-			)
-		}
+		properties = seqLogoParamsRun.output("properties")
+	}
+
+	// SDK 7.7.1 forwards memSlope for direct Parquet imports only.
+	perPeptide := xsv.importFile(properties, "parquet", {
+		axes: [variantKeyAxis],
+		columns: columnSpecs.columnsPerVariantFromSample + columnsAggregated,
+		storageFormat: "Parquet",
+		partitionKeyLength: 0
+	}, resources.propertiesImport(feats.hasBlobSize, defaultXsvCPUs, defaultXsvMemGB))
+	for k, v in perPeptide {
+		peptidesPfBuilder.add("perPeptide/" + k, trace.inject(v.spec), v.data)
 	}
 	peptidesPf := peptidesPfBuilder.build()
 

@@ -18,4 +18,14 @@ memoryBytes := func(memGiB) {
 	return int(math.ceil(float(memGiB) * units.GiB))
 }
 
-export { builder: builder, memoryBytes: memoryBytes }
+// Both paths read the same columns and need the same memory per input byte.
+propertiesImport := func(hasBlobSize, cpu, fallbackGiB) {
+	return {
+		splitDataAndSpec: true,
+		cpu: cpu,
+		memSlope: 52,
+		mem: hasBlobSize ? undefined : string(fallbackGiB) + "GiB"
+	}
+}
+
+export { builder: builder, memoryBytes: memoryBytes, propertiesImport: propertiesImport }

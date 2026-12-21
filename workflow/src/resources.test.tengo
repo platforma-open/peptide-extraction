@@ -9,3 +9,12 @@ TestProcessMemory := func() {
 	test.isEqual(4608 * units.MiB, memBytes)
 	test.isEqual(9 * units.GiB, fallback.ramBytes(fallback.scaled(memBytes, 2)))
 }
+
+TestPropertiesImport := func() {
+	auto := resources.propertiesImport(true, 2, 16)
+	test.isTrue(is_undefined(auto.mem))
+	test.isEqual(52, auto.memSlope)
+	test.isEqual(2, auto.cpu)
+	test.isTrue(auto.splitDataAndSpec)
+	test.isEqual("16GiB", resources.propertiesImport(false, 2, 16).mem)
+}
