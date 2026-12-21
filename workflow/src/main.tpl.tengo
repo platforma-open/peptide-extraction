@@ -4,8 +4,7 @@
 // 1. Per-sample mitool pipeline + collapse (processColumn -> mitool-pipeline.tpl.tengo)
 // 2. Cross-sample aggregation + Biopython (processColumn -> aggregate-peptides.tpl.tengo)
 
-resources := import(":resources")
-feats := import("@platforma-sdk/workflow-tengo:feats")
+propertiesTable := import(":properties-table")
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 render := import("@platforma-sdk/workflow-tengo:render")
 xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
@@ -66,7 +65,6 @@ wf.body(func(args) {
 	hasUmi := hasR1Umi || hasR2Umi
 
 	columnsPerSample := columnSpecs.columnsPerSampleFn(hasUmi)
-	columnsAggregated := columnSpecs.columnsAggregatedFn(hasUmi)
 
 	// Step 1: Per-sample mitool pipeline + collapse
 	// Outputs: peptide table TSV (Resource + Xsv) and log per sample
@@ -425,9 +423,9 @@ wf.body(func(args) {
 	})
 
 	peptidesPfBuilder := pframes.pFrameBuilder()
-	properties := undefined
+	filterRun := undefined
 	if args.filterInvalidPeptides {
-		filterRun := render.createEphemeral(filterPeptidesTpl, {
+		filterRun = render.createEphemeral(filterPeptidesTpl, {
 			peptideTablesData: perSampleResults.outputData("peptideTableFile"),
 			propertiesFile: aggregateResults.outputData("propertiesFile"),
 			hasUmi: hasUmi
@@ -454,8 +452,6 @@ wf.body(func(args) {
 		for k, v in filteredPerSampleXsv {
 			peptidesPfBuilder.add("perSample/" + k, trace.inject(v.spec), v.data)
 		}
-
-		properties = filterRun.output("filteredPerPeptide")
 	} else {
 		for columnName in perSampleResults.listXsvColumns("peptideTableXsv") {
 			peptidesPfBuilder.add(
@@ -464,16 +460,9 @@ wf.body(func(args) {
 				perSampleResults.outputData("peptideTableXsv", columnName)
 			)
 		}
-		properties = seqLogoParamsRun.output("properties")
 	}
 
-	// SDK 7.7.1 forwards memSlope for direct Parquet imports only.
-	perPeptide := xsv.importFile(properties, "parquet", {
-		axes: [variantKeyAxis],
-		columns: columnSpecs.columnsPerVariantFromSample + columnsAggregated,
-		storageFormat: "Parquet",
-		partitionKeyLength: 0
-	}, resources.propertiesImport(feats.hasBlobSize, defaultXsvCPUs, defaultXsvMemGB))
+	perPeptide := propertiesTable.importColumns(filterRun, seqLogoParamsRun, blockId, hasUmi, defaultXsvCPUs, defaultXsvMemGB)
 	for k, v in perPeptide {
 		peptidesPfBuilder.add("perPeptide/" + k, trace.inject(v.spec), v.data)
 	}
