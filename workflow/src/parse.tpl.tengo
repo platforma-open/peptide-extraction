@@ -22,7 +22,7 @@ self.body(func(inputs) {
 	inputFiles := inputs.inputFiles
 	unstranded := inputs.unstranded
 
-	mitoolMem := resources.mitoolBytes(mitoolMemGB)
+	mitoolMem := resources.memoryBytes(mitoolMemGB)
 
 	parseCmd := resources.builder().
 		writeFile("parsed.mic", bytes(0), { writable: true }).

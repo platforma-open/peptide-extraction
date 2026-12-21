@@ -88,7 +88,7 @@ self.body(func(inputs) {
 	stopCodonTypes := inputs.stopCodonTypes
 	stopCodonReplacements := inputs.stopCodonReplacements
 
-	mitoolMem := resources.mitoolBytes(mitoolMemGB)
+	mitoolMem := resources.memoryBytes(mitoolMemGB)
 
 	// =========================================================================
 	// Empty branch: parse matched 0 reads. Skip the remaining mitool steps and

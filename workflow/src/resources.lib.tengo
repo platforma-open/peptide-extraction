@@ -14,8 +14,8 @@ builder := func() {
 }
 
 // The retry planner scales whole bytes, including fractional GiB overrides.
-mitoolBytes := func(gib) {
-	return int(math.ceil(float(gib) * units.GiB))
+memoryBytes := func(memGiB) {
+	return int(math.ceil(float(memGiB) * units.GiB))
 }
 
-export { builder: builder, mitoolBytes: mitoolBytes }
+export { builder: builder, memoryBytes: memoryBytes }

@@ -1,0 +1,11 @@
+test := import("@platforma-sdk/workflow-tengo:test")
+resources := import(":resources")
+fallback := import("@platforma-sdk/workflow-tengo:exec.fallback")
+units := import("@platforma-sdk/workflow-tengo:units")
+
+TestProcessMemory := func() {
+	test.isEqual(32 * units.GiB, resources.memoryBytes(32))
+	memBytes := resources.memoryBytes(4.5)
+	test.isEqual(4608 * units.MiB, memBytes)
+	test.isEqual(9 * units.GiB, fallback.ramBytes(fallback.scaled(memBytes, 2)))
+}

@@ -36,7 +36,7 @@ self.body(func(inputs) {
 	isPairedEnd := inputs.isPairedEnd
 	consensusMinAlignmentScore := inputs.consensusMinAlignmentScore // set only for short inserts
 
-	mitoolMem := resources.mitoolBytes(mitoolMemGB)
+	mitoolMem := resources.memoryBytes(mitoolMemGB)
 
 	// Step 2: mitool refine-tags
 	refineBuilder := resources.builder().
