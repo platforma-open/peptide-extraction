@@ -31,4 +31,33 @@ propertiesImport := func(hasBlobSize, cpu, fallbackGiB) {
 	}
 }
 
-export { builder: builder, memoryBytes: memoryBytes, propertiesImport: propertiesImport }
+sizeAggregate := func(wf, hasBlobSize, samples) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 1 GiB per sample with an 8 GiB minimum.
+	if hasBlobSize {
+		wf.memSlope(61)
+	} else {
+		wf.mem(int(math.max(samples, 8)) * units.GiB)
+	}
+}
+
+sizeCollapse := func(wf, hasBlobSize) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 4 GiB allocation on those backends.
+	if hasBlobSize {
+		wf.memSlope(17)
+	} else {
+		wf.mem("4GiB")
+	}
+}
+
+sizeQc := func(wf, hasBlobSize) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 2 GiB allocation on those backends.
+	if !hasBlobSize { wf.mem("2GiB") }
+}
+
+export {
+	builder: builder, memoryBytes: memoryBytes, propertiesImport: propertiesImport,
+	sizeAggregate: sizeAggregate, sizeCollapse: sizeCollapse, sizeQc: sizeQc
+}

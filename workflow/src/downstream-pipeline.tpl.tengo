@@ -266,12 +266,8 @@ self.body(func(inputs) {
 
 	// Step 6: Collapse tag-stat to peptide table
 	// 2x measured need
-	collapseWf := pt.workflow().
-		memSlope(17).
-		cpu(collapseCPUs)
-	// Older backends cannot determine input size.
-	// Preserve the previous 4 GiB allocation on those backends.
-	if !feats.hasBlobSize { collapseWf.mem("4GiB") }
+	collapseWf := pt.workflow().cpu(collapseCPUs)
+	resources.sizeCollapse(collapseWf, feats.hasBlobSize)
 
 	tagStatSchema := [{ column: peptideInsertName, type: "String" }]
 	if hasR1Umi {

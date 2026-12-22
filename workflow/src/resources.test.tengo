@@ -18,3 +18,25 @@ TestPropertiesImport := func() {
 	test.isTrue(auto.splitDataAndSpec)
 	test.isEqual("16GiB", resources.propertiesImport(false, 2, 16).mem)
 }
+
+pt := import("@platforma-sdk/workflow-tengo:pt")
+
+TestTableSizing := func() {
+	request := func(configure, supported, ...args) {
+		wf := pt.workflow()
+		slope := wf.memSlope
+		mem := wf.mem
+		calls := {}
+		wf.memSlope = func(n) { calls.slope = n; return slope(n) }
+		wf.mem = func(n) { calls.mem = n; return mem(n) }
+		configure(wf, supported, args...)
+		return calls
+	}
+	test.isEqual({ slope: 61 }, request(resources.sizeAggregate, true, 20))
+	test.isEqual({ mem: 8 * units.GiB }, request(resources.sizeAggregate, false, 2))
+	test.isEqual({ mem: 20 * units.GiB }, request(resources.sizeAggregate, false, 20))
+	test.isEqual({ slope: 17 }, request(resources.sizeCollapse, true))
+	test.isEqual({ mem: "4GiB" }, request(resources.sizeCollapse, false))
+	test.isEqual({}, request(resources.sizeQc, true))
+	test.isEqual({ mem: "2GiB" }, request(resources.sizeQc, false))
+}
