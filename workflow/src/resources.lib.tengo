@@ -4,11 +4,11 @@ execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
 units := import("@platforma-sdk/workflow-tengo:units")
 math := import("math")
 
-builder := func() {
+builderForQueue := func(supportsRetry) {
 	b := exec.builder()
 	// Without OOM reporting, oomRetry() starts with the largest retry
-	// allocation. Keep the original request on unsupported queues.
-	if execLimits.oomFallbacksSupported(execConstants.HEAVY_QUEUE) {
+	// allocation. Keep the initial request on unsupported queues.
+	if supportsRetry(execConstants.HEAVY_QUEUE) {
 		b.oomRetry()
 	}
 	return b
@@ -58,6 +58,8 @@ sizeQc := func(wf, hasBlobSize) {
 }
 
 export {
-	builder: builder, memoryBytes: memoryBytes, propertiesImport: propertiesImport,
+	builder: func() { return builderForQueue(execLimits.oomFallbacksSupported) },
+	builderForQueue: builderForQueue,
+	memoryBytes: memoryBytes, propertiesImport: propertiesImport,
 	sizeAggregate: sizeAggregate, sizeCollapse: sizeCollapse, sizeQc: sizeQc
 }

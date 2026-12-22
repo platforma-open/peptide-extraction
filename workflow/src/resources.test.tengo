@@ -7,7 +7,20 @@ TestProcessMemory := func() {
 	test.isEqual(32 * units.GiB, resources.memoryBytes(32))
 	memBytes := resources.memoryBytes(4.5)
 	test.isEqual(4608 * units.MiB, memBytes)
-	test.isEqual(9 * units.GiB, fallback.ramBytes(fallback.scaled(memBytes, 2)))
+	for enabled in [false, true] {
+		cmd := resources.builderForQueue(func(queue) {
+			test.isEqual("heavy", queue)
+			return enabled
+		}).mem(memBytes)
+		test.isEqual(memBytes, cmd._ramRequest())
+		if enabled {
+			for gib in [9, 18] {
+				cmd = cmd._fallbackEntries().OOM[0].builder
+				test.isEqual(gib * units.GiB, fallback.ramBytes(cmd._ramRequest()))
+			}
+		}
+		test.isTrue(is_undefined(cmd._fallbackEntries()), "no additional retries")
+	}
 }
 
 TestPropertiesImport := func() {
