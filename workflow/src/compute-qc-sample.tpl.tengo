@@ -47,6 +47,8 @@ self.body(func(inputs) {
 	validPeptideFilter := pt.col("hasTrailingNucleotides").not().and(pt.col("hasEarlyStopCodon").not())
 
 	wf := pt.workflow().cpu(1)
+	// Older backends cannot determine input size.
+	// Preserve the previous 2 GiB allocation on those backends.
 	if !feats.hasBlobSize { wf.mem("2GiB") }
 
 	// Per-sample table

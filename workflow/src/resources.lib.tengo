@@ -25,6 +25,8 @@ propertiesImport := func(hasBlobSize, cpu, fallbackGiB) {
 		splitDataAndSpec: true,
 		cpu: cpu,
 		memSlope: 52,
+		// Older backends cannot determine input size.
+		// Preserve the previous 16 GiB allocation on those backends.
 		mem: hasBlobSize ? undefined : string(fallbackGiB) + "GiB"
 	}
 }

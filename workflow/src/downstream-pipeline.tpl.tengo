@@ -269,6 +269,8 @@ self.body(func(inputs) {
 	collapseWf := pt.workflow().
 		memSlope(17).
 		cpu(collapseCPUs)
+	// Older backends cannot determine input size.
+	// Preserve the previous 4 GiB allocation on those backends.
 	if !feats.hasBlobSize { collapseWf.mem("4GiB") }
 
 	tagStatSchema := [{ column: peptideInsertName, type: "String" }]
