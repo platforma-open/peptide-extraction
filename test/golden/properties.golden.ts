@@ -1,7 +1,7 @@
 // After building workflow, with PL_ADDRESS set to a local Platforma backend:
 // pnpm --dir test exec vitest run --config golden/vitest.config.mts
 import { awaitStableState, ML, tplTest } from "@platforma-sdk/test";
-import { expect } from "vitest";
+import { deepStrictEqual, strictEqual } from "node:assert";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -45,7 +45,7 @@ for (const filtered of [false, true]) {
       result.computeOutput("specs", (a) => a?.getDataAsJson()),
       240000,
     );
-    expect(specs).toEqual(expectedSpecs);
+    deepStrictEqual(specs, expectedSpecs);
     const handle = await awaitStableState(
       result.computeOutput("rows", (a, ctx) =>
         a ? driverKit.blobDriver.getOnDemandBlob(a.persist(), ctx).handle : undefined,
@@ -53,6 +53,6 @@ for (const filtered of [false, true]) {
       240000,
     );
     const rows = (await driverKit.blobDriver.getContent(handle!)).toString();
-    expect(rows.trimEnd()).toEqual(fixture(filtered ? "filtered.tsv" : "all.tsv").trimEnd());
+    strictEqual(rows.trimEnd(), fixture(filtered ? "filtered.tsv" : "all.tsv").trimEnd());
   });
 }
