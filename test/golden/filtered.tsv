@@ -1,0 +1,3 @@
+variantKey	n-seq-peptide	aa-seq-peptide	aa-length-peptide	nt-length-peptide	read-count-total	read-fraction-mean	sample-count	peptide-label	has-trailing-nucleotides	has-early-stop-codon
+k1	nt1	aa1	1	3	10	0.5	2	first	false	false
+k4	nt4	aa4	4	12	2	0.1	1	fourth	false	false

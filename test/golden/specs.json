@@ -1,0 +1,157 @@
+{
+  "axesSpec": [
+    {
+      "annotations": {
+        "pl7.app/label": "Peptide ID",
+        "pl7.app/segmentedBy": "[\"pl7.app/peptide/extractionRunId\"]",
+        "pl7.app/table/fontFamily": "monospace",
+        "pl7.app/table/orderPriority": "110000",
+        "pl7.app/table/visibility": "default"
+      },
+      "domain": {
+        "pl7.app/peptide/extractionRunId": "fixture"
+      },
+      "name": "pl7.app/variantKey",
+      "type": "String"
+    }
+  ],
+  "columns": {
+    "aa-length-peptide": {
+      "annotations": {
+        "pl7.app/label": "Peptide length (aa)",
+        "pl7.app/table/orderPriority": "79800",
+        "pl7.app/table/visibility": "default"
+      },
+      "domain": {
+        "pl7.app/alphabet": "aminoacid",
+        "pl7.app/feature": "peptide"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/sequenceLength",
+      "valueType": "Int"
+    },
+    "aa-seq-peptide": {
+      "annotations": {
+        "pl7.app/isAssemblingFeature": "true",
+        "pl7.app/isMainSequence": "true",
+        "pl7.app/label": "Peptide aa",
+        "pl7.app/table/fontFamily": "monospace",
+        "pl7.app/table/orderPriority": "79900",
+        "pl7.app/table/visibility": "default"
+      },
+      "domain": {
+        "pl7.app/alphabet": "aminoacid",
+        "pl7.app/feature": "peptide"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/sequence",
+      "valueType": "String"
+    },
+    "has-early-stop-codon": {
+      "annotations": {
+        "pl7.app/label": "Early Stop Codon",
+        "pl7.app/table/orderPriority": "59900",
+        "pl7.app/table/visibility": "optional"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/peptide/qc/hasEarlyStopCodon",
+      "valueType": "String"
+    },
+    "has-trailing-nucleotides": {
+      "annotations": {
+        "pl7.app/label": "Trailing Nucleotides",
+        "pl7.app/table/orderPriority": "60000",
+        "pl7.app/table/visibility": "optional"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/peptide/qc/hasTrailingNucleotides",
+      "valueType": "String"
+    },
+    "n-seq-peptide": {
+      "annotations": {
+        "pl7.app/isAssemblingFeature": "true",
+        "pl7.app/isMainSequence": "true",
+        "pl7.app/label": "Peptide nt",
+        "pl7.app/table/fontFamily": "monospace",
+        "pl7.app/table/orderPriority": "80000",
+        "pl7.app/table/visibility": "optional"
+      },
+      "domain": {
+        "pl7.app/alphabet": "nucleotide",
+        "pl7.app/feature": "peptide"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/sequence",
+      "valueType": "String"
+    },
+    "nt-length-peptide": {
+      "annotations": {
+        "pl7.app/label": "Peptide length (nt)",
+        "pl7.app/table/orderPriority": "79700",
+        "pl7.app/table/visibility": "optional"
+      },
+      "domain": {
+        "pl7.app/alphabet": "nucleotide",
+        "pl7.app/feature": "peptide"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/sequenceLength",
+      "valueType": "Int"
+    },
+    "peptide-label": {
+      "annotations": {
+        "pl7.app/label": "Peptide Id",
+        "pl7.app/table/orderPriority": "100000",
+        "pl7.app/table/visibility": "default"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/label",
+      "valueType": "String"
+    },
+    "read-count-total": {
+      "annotations": {
+        "pl7.app/abundance/normalized": "false",
+        "pl7.app/abundance/unit": "reads",
+        "pl7.app/isAbundance": "true",
+        "pl7.app/label": "Supporting Reads",
+        "pl7.app/min": "1",
+        "pl7.app/table/orderPriority": "87125",
+        "pl7.app/table/visibility": "default"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/readCountTotal",
+      "valueType": "Long"
+    },
+    "read-fraction-mean": {
+      "annotations": {
+        "pl7.app/abundance/normalized": "true",
+        "pl7.app/abundance/unit": "reads",
+        "pl7.app/description": "The average read fraction of a peptide across all samples where it is present.",
+        "pl7.app/format": ".2p",
+        "pl7.app/isAbundance": "true",
+        "pl7.app/label": "Mean Fraction of Reads",
+        "pl7.app/max": "1",
+        "pl7.app/min": "0",
+        "pl7.app/table/orderPriority": "87135",
+        "pl7.app/table/visibility": "optional"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/readFractionMean",
+      "valueType": "Double"
+    },
+    "sample-count": {
+      "annotations": {
+        "pl7.app/abundance/normalized": "false",
+        "pl7.app/abundance/unit": "samples",
+        "pl7.app/isAbundance": "true",
+        "pl7.app/label": "Number of Samples",
+        "pl7.app/min": "1",
+        "pl7.app/table/orderPriority": "87110",
+        "pl7.app/table/visibility": "default"
+      },
+      "kind": "PColumn",
+      "name": "pl7.app/sampleCount",
+      "valueType": "Int"
+    }
+  }
+}

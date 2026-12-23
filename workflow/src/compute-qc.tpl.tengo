@@ -21,7 +21,7 @@ self.awaitState("pipelineFunnelData", "ResourceReady")
 self.awaitState("distributionsData", "ResourceReady")
 
 self.body(func(inputs) {
-	wf := pt.workflow().mem(2 * units.GiB).cpu(1)
+	wf := pt.workflow().memSlope(0).memIntercept(2 * units.GiB).memFloor(2 * units.GiB).cpu(1)
 
 	// loadFrames builds one pt frame per ResourceMap entry.
 	loadFrames := func(rmData, idPrefix, format, addSampleId) {

@@ -49,7 +49,7 @@ self.body(func(inputs) {
 
 	// All work here is order-preserving
 	wf := pt.workflow().
-		mem(8 * units.GiB).
+		memSlope(0).memIntercept(8 * units.GiB).memFloor(8 * units.GiB).
 		cpu(1)
 
 	// --- Cross-sample: filter propertiesFile, save filtered-per-peptide.parquet ---

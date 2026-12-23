@@ -1,0 +1,49 @@
+self := import("@platforma-sdk/workflow-tengo:tpl")
+assets := import("@platforma-sdk/workflow-tengo:assets")
+render := import("@platforma-sdk/workflow-tengo:render")
+pt := import("@platforma-sdk/workflow-tengo:pt")
+pcolumn := import("@platforma-sdk/workflow-tengo:pframes.pcolumn")
+smart := import("@platforma-sdk/workflow-tengo:smart")
+file := import("@platforma-sdk/workflow-tengo:file")
+properties := import(":properties-table")
+
+self.defineOutputs("rows", "specs")
+self.body(func(inputs) {
+	fixture := pt.workflow().cpu(1)
+	fixture.frame(inputs.tsv, { format: "tsv", inferSchema: true }).save("properties.parquet")
+	source := fixture.run().getFile("properties.parquet")
+	raw := pcolumn.resourceMapBuilder(0)
+	raw.add([], source)
+	aggregate := raw.build()
+	sample := pcolumn.resourceMapBuilder(1)
+	sample.add(["sample"], source)
+	sampleTable := sample.build()
+	logo := render.createEphemeral(assets.importTemplate(":seq-logo-params"), { propertiesFile: aggregate })
+	filter := undefined
+	if inputs.filtered {
+		filter = render.createEphemeral(assets.importTemplate(":filter-peptides"), {
+			propertiesFile: aggregate,
+			peptideTablesData: sampleTable,
+			hasUmi: false
+		})
+	}
+
+	columns := properties.importColumns(filter, logo, "fixture", false, 2, 16)
+	specs := {}
+	entries := []
+	projection := [pt.sc.axis(columns["sample-count"].spec.axesSpec[0]).alias("variantKey")]
+	for id in inputs.ids {
+		col := columns[id]
+		entries = append(entries, pt.p.column(id, col))
+		projection = append(projection, pt.col(id))
+	}
+	for id, col in columns {
+		specs[id] = col.spec
+	}
+	out := pt.workflow().cpu(1)
+	out.frame(pt.p.full(entries...)).select(projection...).sort(["variantKey"]).save("rows.tsv")
+	return {
+		rows: file.exportFile(out.run().getFile("rows.tsv")),
+		specs: smart.createJsonResource(specs)
+	}
+})

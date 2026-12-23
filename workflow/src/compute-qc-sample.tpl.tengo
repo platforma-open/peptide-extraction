@@ -11,11 +11,12 @@
 // loaded a huge hash table per worker × 6 parallel workers and OOM'd large
 // runs. With validity now per-sample, no propertiesFile read is needed at all.
 
+resources := import(":resources")
+feats := import("@platforma-sdk/workflow-tengo:feats")
 self := import("@platforma-sdk/workflow-tengo:tpl")
 pConstants := import("@platforma-sdk/workflow-tengo:pframes.constants")
 ll := import("@platforma-sdk/workflow-tengo:ll")
 pt := import("@platforma-sdk/workflow-tengo:pt")
-units := import("@platforma-sdk/workflow-tengo:units")
 
 self.defineOutputs(
 	"qcRow", "propertyChecks", "aaComposition", "seqLogo", "lengthDist"
@@ -46,7 +47,8 @@ self.body(func(inputs) {
 	// nor an early stop codon. Applied to the seq logo, AA composition.
 	validPeptideFilter := pt.col("hasTrailingNucleotides").not().and(pt.col("hasEarlyStopCodon").not())
 
-	wf := pt.workflow().mem(2 * units.GiB).cpu(1)
+	wf := pt.workflow().cpu(1)
+	resources.sizeQc(wf, feats.hasBlobSize)
 
 	// Per-sample table
 	sampleDf := wf.frame({

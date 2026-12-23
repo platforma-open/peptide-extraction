@@ -1,0 +1,17 @@
+columnSpecs := import(":column-specs")
+resources := import(":resources")
+feats := import("@platforma-sdk/workflow-tengo:feats")
+xsv := import("@platforma-sdk/workflow-tengo:pframes.xsv")
+
+// SDK 7.7.1 forwards memSlope for direct Parquet imports only.
+importColumns := func(filterRun, seqLogoParamsRun, blockId, hasUmi, cpu, fallbackGiB) {
+	properties := is_undefined(filterRun) ? seqLogoParamsRun.output("properties") : filterRun.output("filteredPerPeptide")
+	return xsv.importFile(properties, "parquet", {
+		axes: [columnSpecs.variantKeyAxisSpec(blockId)],
+		columns: columnSpecs.columnsPerVariantFromSample + columnSpecs.columnsAggregatedFn(hasUmi),
+		storageFormat: "Parquet",
+		partitionKeyLength: 0
+	}, resources.propertiesImport(feats.hasBlobSize, cpu, fallbackGiB))
+}
+
+export { importColumns: importColumns }

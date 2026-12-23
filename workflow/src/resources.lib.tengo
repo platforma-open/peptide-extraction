@@ -1,0 +1,65 @@
+exec := import("@platforma-sdk/workflow-tengo:exec")
+execLimits := import("@platforma-sdk/workflow-tengo:exec.limits")
+execConstants := import("@platforma-sdk/workflow-tengo:exec.constants")
+units := import("@platforma-sdk/workflow-tengo:units")
+math := import("math")
+
+builderForQueue := func(supportsRetry) {
+	b := exec.builder()
+	// Without OOM reporting, oomRetry() starts with the largest retry
+	// allocation. Keep the initial request on unsupported queues.
+	if supportsRetry(execConstants.HEAVY_QUEUE) {
+		b.oomRetry()
+	}
+	return b
+}
+
+// The retry planner scales whole bytes, including fractional GiB overrides.
+memoryBytes := func(memGiB) {
+	return int(math.ceil(float(memGiB) * units.GiB))
+}
+
+// Both paths read the same columns and need the same memory per input byte.
+propertiesImport := func(hasBlobSize, cpu, fallbackGiB) {
+	return {
+		splitDataAndSpec: true,
+		cpu: cpu,
+		memSlope: 52,
+		// Older backends cannot determine input size.
+		// Preserve the previous 16 GiB allocation on those backends.
+		mem: hasBlobSize ? undefined : string(fallbackGiB) + "GiB"
+	}
+}
+
+sizeAggregate := func(wf, hasBlobSize, samples) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 1 GiB per sample with an 8 GiB minimum.
+	if hasBlobSize {
+		wf.memSlope(61)
+	} else {
+		wf.mem(int(math.max(samples, 8)) * units.GiB)
+	}
+}
+
+sizeCollapse := func(wf, hasBlobSize) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 4 GiB allocation on those backends.
+	if hasBlobSize {
+		wf.memSlope(17)
+	} else {
+		wf.mem("4GiB")
+	}
+}
+
+sizeQc := func(wf, hasBlobSize) {
+	// Older backends cannot determine input size.
+	// Preserve the previous 2 GiB allocation on those backends.
+	if !hasBlobSize { wf.mem("2GiB") }
+}
+
+export {
+	builder: func() { return builderForQueue(execLimits.oomFallbacksSupported) },
+	builderForQueue: builderForQueue,
+	memoryBytes: memoryBytes, propertiesImport: propertiesImport,
+	sizeAggregate: sizeAggregate, sizeCollapse: sizeCollapse, sizeQc: sizeQc
+}

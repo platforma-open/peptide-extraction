@@ -36,6 +36,8 @@ self.body(func(inputs) {
 	result := wf.run()
 
 	return {
+		// Forward the already unwrapped file without copying it.
+		properties: propertiesFile,
 		maxPeptideLength: result.getFileContent("params.ndjson")
 	}
 })
