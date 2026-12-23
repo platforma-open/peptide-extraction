@@ -4,6 +4,7 @@
 // 1. Per-sample mitool pipeline + collapse (processColumn -> mitool-pipeline.tpl.tengo)
 // 2. Cross-sample aggregation + Biopython (processColumn -> aggregate-peptides.tpl.tengo)
 
+units := import("@platforma-sdk/workflow-tengo:units")
 propertiesTable := import(":properties-table")
 wf := import("@platforma-sdk/workflow-tengo:workflow")
 render := import("@platforma-sdk/workflow-tengo:render")
@@ -400,7 +401,9 @@ wf.body(func(args) {
 		{
 			splitDataAndSpec: true,
 			cpu: 1,
-			mem: string(defaultXsvMemGB) + "GiB"
+			memSlope: 0,
+			memIntercept: defaultXsvMemGB * units.GiB,
+			memFloor: defaultXsvMemGB * units.GiB
 		}
 	)
 
@@ -446,7 +449,9 @@ wf.body(func(args) {
 			{
 				splitDataAndSpec: true,
 				cpu: defaultXsvCPUs,
-				mem: string(defaultXsvMemGB) + "GiB"
+				memSlope: 0,
+				memIntercept: defaultXsvMemGB * units.GiB,
+				memFloor: defaultXsvMemGB * units.GiB
 			}
 		)
 		for k, v in filteredPerSampleXsv {
